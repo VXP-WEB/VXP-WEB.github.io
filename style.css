@@ -154,3 +154,5 @@ html[data-theme="rayados"]{--bg-color:#06101f;--card-bg:#0b1c36;--text-color:#f2
 footer{margin-top:60px;border-top:1px solid var(--border-color);padding-top:20px;font-size:.8rem;color:var(--muted-color);text-align:center}
 .error-page{text-align:center;padding:40px 0}
 .error-page h1{font-size:4rem;margin:0}
+
+.vxp-logo{width:18px;height:18px;vertical-align:middle;margin-right:8px}
