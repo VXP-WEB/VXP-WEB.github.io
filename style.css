@@ -158,10 +158,10 @@ footer{margin-top:60px;border-top:1px solid var(--border-color);padding-top:20px
 .vxp-logo{width:18px;height:18px;vertical-align:middle;margin-right:8px}
 
 /* El primer enlace del link tree (lo mas reciente) flota y brilla */
-.links .subtitle + .link-btn{position:relative;border-color:var(--accent-color);animation:vxp-flota 2.8s ease-in-out infinite}
-.links .subtitle + .link-btn::before,.links .subtitle + .link-btn::after{content:"✦";position:absolute;color:var(--accent-color);pointer-events:none;animation:vxp-chispa 1.8s ease-in-out infinite}
-.links .subtitle + .link-btn::before{top:-10px;left:-6px;font-size:1.1rem}
-.links .subtitle + .link-btn::after{bottom:-9px;right:-5px;font-size:.9rem;animation-delay:.9s}
-@keyframes vxp-flota{0%,100%{transform:translateY(0);box-shadow:0 0 6px var(--accent-color)}50%{transform:translateY(-4px);box-shadow:0 0 20px var(--accent-color)}}
-@keyframes vxp-chispa{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
-@media (prefers-reduced-motion:reduce){.links .subtitle + .link-btn,.links .subtitle + .link-btn::before,.links .subtitle + .link-btn::after{animation:none}}
+.links .subtitle + .link-btn{position:relative;border-color:var(--accent-color);box-shadow:0 0 10px var(--accent-color)}
+.vxp-chispa{position:absolute;color:#fff;text-shadow:0 0 6px var(--accent-color),0 0 12px var(--accent-color);pointer-events:none;line-height:1;opacity:.9}
+.links.vxp-anima .subtitle + .link-btn{animation:vxp-flota 2s ease-in-out infinite}
+.links.vxp-anima .vxp-chispa{animation:vxp-destello 1.6s ease-in-out infinite}
+@keyframes vxp-flota{0%,100%{transform:translateY(0) scale(1);box-shadow:0 0 6px var(--accent-color)}50%{transform:translateY(-8px) scale(1.03);box-shadow:0 0 26px var(--accent-color)}}
+@keyframes vxp-destello{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1.35) rotate(90deg)}}
+.vxp-anima-boton{display:block;margin:18px auto 0;background:none;border:1px solid var(--border-color);border-radius:8px;color:var(--muted-color);font:inherit;font-size:.75rem;padding:8px 12px;cursor:pointer}
