@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>El Mejor Peor ADC de Elo Bajo — VXP</title>
-    <meta name="description" content="Gameplay de 12 minutos de League of Legends: Ashe ADC y Braum support, con música, memes y muchos fails.">
+    <meta name="description" content="Doce minutos de LoL con Ashe ADC y Braum support: música, memes y muchos fails junto a mi amigo Pepe.">
     <link rel="canonical" href="https://vxp-web.github.io/post-gameplay-ashe.html">
     <link rel="icon" type="image/x-icon" href="/vxp.ico">
 
@@ -12,7 +12,7 @@
     <meta property="og:site_name" content="VXP">
     <meta property="og:type" content="article">
     <meta property="og:title" content="El Mejor Peor ADC de Elo Bajo — VXP">
-    <meta property="og:description" content="Gameplay de 12 minutos de League of Legends: Ashe ADC y Braum support, con música, memes y muchos fails.">
+    <meta property="og:description" content="Doce minutos de LoL con Ashe ADC y Braum support: música, memes y muchos fails junto a mi amigo Pepe.">
     <meta property="og:url" content="https://vxp-web.github.io/post-gameplay-ashe.html">
     <meta property="og:image" content="https://vxp-web.github.io/vxp.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -31,24 +31,14 @@
 
     <main>
         <article>
-            <h1>El Mejor Peor ADC de Elo Bajo</h1>
-            <div class="date">5 de Diciembre, 2026</div>
-
-            <div class="yt" id="yt-box">
-                <button type="button" class="yt-play" id="yt-btn" aria-label="Reproducir el video">
-                    <span class="yt-icon">▶</span><span>Reproducir</span>
-                </button>
-            </div>
-
-            <p>Edité y subí a YouTube un gameplay de League of Legends de 12 minutos, de la partida que jugué el 4 de diciembre. Casi no hablo: son puros momentos con música y memes, y muchos fails.</p>
-
-            <p>Juego Ashe de ADC, y mi support es mi amigo Pepe (PepeChambas), con Braum. Entre los dos hicimos de todo menos jugar bien.</p>
-
-            <p>El video tiene tres títulos: «El Mejor Peor ADC de Elo Bajo», «La Mejor Peor Ashe de Elo Bajo» y «El Mejor Peor ADC del Mundo (Elo Bajo)». Dime en los comentarios cuál fue tu fail favorito.</p>
-
-            <p><a href="https://youtu.be/RDMc6wx2R8s" target="_blank" rel="noopener noreferrer" class="buy-link">Verlo en YouTube</a></p>
-
-        </article>
+<h1>El Mejor Peor ADC de Elo Bajo</h1>
+<div class="date">5 de Diciembre, 2026</div>
+<div class="yt" id="yt-box"><button type="button" class="yt-play" id="yt-btn" data-id="RDMc6wx2R8s" data-titulo="El Mejor Peor ADC de Elo Bajo"><img src="media/yt-52444d6336777832523873.jpg" alt="" class="yt-mini"><span class="yt-icon">▶</span><span>Reproducir</span></button></div>
+<p>Edité y subí a YouTube un gameplay de League of Legends de 12 minutos, de la partida que jugué el 4 de diciembre. Casi no hablo: son puros momentos con música y memes, y muchos fails.</p>
+<p>Juego Ashe de ADC, y mi support es mi amigo Pepe (PepeChambas), con Braum. Entre los dos hicimos de todo menos jugar bien.</p>
+<p>El video tiene tres títulos: «El Mejor Peor ADC de Elo Bajo», «La Mejor Peor Ashe de Elo Bajo» y «El Mejor Peor ADC del Mundo (Elo Bajo)». Dime en los comentarios cuál fue tu fail favorito.</p>
+<div class="vxp-botones"><a href="https://youtu.be/RDMc6wx2R8s" class="vxp-btn" target="_blank" rel="noopener noreferrer"><img src="logos/youtube.png" alt="" class="vxp-logo"> Verlo en YouTube</a></div>
+</article>
     </main>
 
     <section class="support-card">
@@ -83,16 +73,8 @@
     </footer>
 
     <script src="lang.js" defer></script>
-    <script>
-    (function () {
-        var b = document.getElementById('yt-btn'); if (!b) return;
-        b.addEventListener('click', function () {
-            var f = document.createElement('iframe');
-            f.src = 'https://www.youtube-nocookie.com/embed/RDMc6wx2R8s?autoplay=1&rel=0';
-            f.title = 'El Mejor Peor ADC de Elo Bajo'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.setAttribute('loading', 'lazy');
-            var box = document.getElementById('yt-box'); box.innerHTML = ''; box.appendChild(f);
-        });
-    })();
-    </script>
+<script>(function(){var b=document.getElementById('yt-btn');if(!b)return;b.addEventListener('click',function(){
+var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.id+'?autoplay=1&rel=0';f.title=b.dataset.titulo;
+f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;var c=document.getElementById('yt-box');c.innerHTML='';c.appendChild(f);});})();</script>
 </body>
 </html>
