@@ -1,0 +1,162 @@
+# .github/workflows/publicar.yml  (rama main; unico workflow del repositorio)
+name: Publicar en Pages
+
+on:
+  delete:
+
+permissions: {}
+
+jobs:
+  build:
+    name: "Validar y empaquetar (sin permisos)"
+    if: github.event.ref_type == 'tag' && startsWith(github.event.ref, 'senal-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      listo: ${{ steps.validar.outputs.listo }}
+      sha: ${{ steps.validar.outputs.sha }}
+    steps:
+      - name: Validar etiqueta y commit, y copiar solo sitio/
+        id: validar
+        env:
+          ETIQUETA: ${{ github.event.ref }}
+          TIPO_REF: ${{ github.event.ref_type }}
+          TIPO_PUSHER: ${{ github.event.pusher_type }}
+          REMITENTE: ${{ github.event.sender.login }}
+        run: |
+          set -euo pipefail
+          printf 'ref_type=%q pusher_type=%q\n' "$TIPO_REF" "$TIPO_PUSHER"
+          [[ "$TIPO_REF" == "tag" ]] || { echo "RECHAZADO: no es el borrado de una etiqueta"; exit 1; }
+          # Observado en GitHub: el borrado con Deploy Key llega como "user" con el dueno como remitente
+          # (aprobado por el dueno el 2026-12-30)
+          [[ "$TIPO_PUSHER" == "user" && "$REMITENTE" == "VXP-WEB" ]] || { echo "RECHAZADO: remitente no permitido"; exit 1; }
+          patron='^senal-([0-9a-f]{40})$'
+          [[ "$ETIQUETA" =~ $patron ]] || { echo "RECHAZADO: etiqueta con formato incorrecto"; exit 1; }
+          SHA="${BASH_REMATCH[1]}"
+          # Repositorio publico: sin token, sin extraer archivos
+          git clone --quiet --no-checkout --depth 1 --single-branch --branch publicacion \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/repo"
+          cat > "$RUNNER_TEMP/validar.py" <<'PY'
+          import hashlib, json, os, re, subprocess, sys
+
+          repo, sha, salida = sys.argv[1], sys.argv[2], sys.argv[3]
+          SEGMENTO = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
+          ARCHIVO = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*\.(html|css|js|xml|txt|json|ico|png|jpg|jpeg|webp|gif|pdf)")
+          MAX_ARCHIVOS, MAX_UNO, MAX_TOTAL = 2000, 25_000_000, 200_000_000
+          RESERVADO = "_publicacion.json"
+          FIRMAS = {"png": [b"\x89PNG"], "jpg": [b"\xff\xd8\xff"], "jpeg": [b"\xff\xd8\xff"], "gif": [b"GIF8"],
+                    "webp": [b"RIFF"], "pdf": [b"%PDF-"], "ico": [b"\x00\x00\x01\x00", b"\x89PNG"]}
+
+          def git(*a):
+              return subprocess.run(["git", "-C", repo, *a], check=True, capture_output=True).stdout
+
+          def falla(motivo):
+              print("RECHAZADO: " + motivo)
+              sys.exit(1)
+
+          if git("rev-parse", "refs/remotes/origin/publicacion").decode().strip() != sha:
+              print("SUPERADO: la etiqueta no apunta a la punta actual de publicacion")
+              sys.exit(3)
+
+          # Primera pasada: solo metadatos y tamanos. No se lee ningun contenido todavia.
+          lista, total = [], 0
+          for entrada in git("ls-tree", "-r", "-z", "--full-tree", sha).split(b"\0"):
+              if not entrada:
+                  continue
+              meta, ruta_b = entrada.split(b"\t", 1)
+              modo, tipo, objeto = meta.decode().split()
+              try:
+                  partes = ruta_b.decode("ascii").split("/")
+              except UnicodeDecodeError:
+                  falla("nombre no ASCII")
+              if modo != "100644" or tipo != "blob":
+                  falla("enlace simbolico, submodulo o ejecutable")
+              if len(partes) < 2 or partes[0] != "sitio":
+                  falla("archivo fuera de sitio/")
+              if not all(SEGMENTO.fullmatch(p) for p in partes[1:]):
+                  falla("nombre no permitido (oculto o con caracteres raros)")
+              rel = "/".join(partes[1:])
+              if rel == RESERVADO or not ARCHIVO.fullmatch(partes[-1]):
+                  falla("nombre reservado, sin extension o extension no permitida")
+              tam = int(git("cat-file", "-s", objeto))
+              total += tam
+              if len(lista) >= MAX_ARCHIVOS or tam > MAX_UNO or total > MAX_TOTAL:
+                  falla("demasiados archivos o demasiado grande")
+              lista.append((rel, objeto))
+
+          if "index.html" not in [r for r, _ in lista]:
+              falla("falta sitio/index.html")
+
+          # Segunda pasada: copiar
+          archivos = {}
+          for rel, objeto in lista:
+              datos = git("cat-file", "blob", objeto)
+              firmas = FIRMAS.get(rel.rsplit(".", 1)[1].lower())
+              if firmas and not any(datos.startswith(x) for x in firmas):
+                  falla("el contenido no corresponde a la extension: " + rel)
+              destino = os.path.join(salida, rel)
+              os.makedirs(os.path.dirname(destino), exist_ok=True)
+              with open(destino, "xb") as f:
+                  f.write(datos)
+              archivos[rel] = hashlib.sha256(datos).hexdigest()
+          with open(os.path.join(salida, RESERVADO), "x") as f:
+              json.dump({"commit": sha, "run": os.environ.get("GITHUB_RUN_ID", ""),
+                         "archivos": archivos}, f, indent=1, sort_keys=True)
+          print("ACEPTADO: %d archivos, commit %s" % (len(archivos), sha))
+          PY
+          mkdir "$RUNNER_TEMP/salida"
+          codigo=0
+          python3 -I "$RUNNER_TEMP/validar.py" "$RUNNER_TEMP/repo" "$SHA" "$RUNNER_TEMP/salida" || codigo=$?
+          case "$codigo" in
+            0) echo "listo=true" >> "$GITHUB_OUTPUT"; echo "sha=$SHA" >> "$GITHUB_OUTPUT" ;;
+            3) echo "listo=false" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Subir el artefacto de Pages
+        if: steps.validar.outputs.listo == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/salida
+          retention-days: 1
+
+  deploy:
+    name: "Desplegar en Pages"
+    needs: build
+    if: needs.build.outputs.listo == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+      queue: max          # conservar las senales pendientes; no implica orden
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Confirmar que sigue siendo la punta
+        id: punta
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          actual="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/publicacion | awk '{print $1}')"
+          if [[ "$actual" == "$SHA" ]]; then echo "vigente=true" >> "$GITHUB_OUTPUT"
+          else echo "SUPERADO: no se despliega"; echo "vigente=false" >> "$GITHUB_OUTPUT"; fi
+
+      - id: despliegue
+        if: steps.punta.outputs.vigente == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Confirmar que lo desplegado sigue siendo la punta
+        if: steps.punta.outputs.vigente == 'true'
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          actual="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/publicacion | awk '{print $1}')"
+          [[ "$actual" == "$SHA" ]] || { echo "DESACTUALIZADO: publicacion cambio durante el despliegue. Debe publicarse la version nueva."; exit 1; }
