@@ -12,8 +12,8 @@
     });
   var guardado = null;
   try { guardado = localStorage.getItem('vxp_brillos'); } catch (e) {}
-  // Sin eleccion previa se respeta la preferencia del sistema
-  var activo = guardado ? guardado === 'si' : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Animaciones encendidas por defecto; solo se apagan si el visitante las pausa
+  var activo = guardado !== 'no';
   var boton = document.createElement('button');
   boton.type = 'button'; boton.className = 'vxp-anima-boton';
   function pinta() {
